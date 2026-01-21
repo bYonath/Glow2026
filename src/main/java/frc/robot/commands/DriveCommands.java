@@ -22,7 +22,10 @@ import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
+import frc.robot.Constants;
 import frc.robot.subsystems.drive.Drive;
+import frc.robot.util.LimelightHelpers;
+
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.util.LinkedList;
@@ -282,9 +285,33 @@ public class DriveCommands {
                     })));
   }
 
-  public static Command pointDrive()
+  // Command for limelight alignment stuff (can be used for the thingi)
+  // Trying to use things
+  public static Command pointDrive(
+    Drive drive,
+    Pose2d bot_pose,
+    Pose2d bot_limelight_relative
+  )
   {
-    return null;
+    return Commands.run(()->
+    {
+      // Check if PID exists here before i do anything else i think
+      Translation2d bot_is_trans = bot_pose.getTranslation();
+      Translation2d bot_lime_trans = bot_limelight_relative.getTranslation();
+
+      Rotation2d current_rotation = bot_pose.getRotation();
+      Rotation2d current_limelight_rotation = bot_limelight_relative.getRotation();
+
+      // We want a target pose which is set through pid from the data collected
+      // above
+      
+      
+
+      ChassisSpeeds speeds = new ChassisSpeeds(null, null, null);
+
+      drive.runVelocity(speeds);
+      
+    }, drive);
   }
 
   private static class WheelRadiusCharacterizationState {

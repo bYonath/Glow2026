@@ -29,6 +29,12 @@ public final class Constants {
     REPLAY
   }
 
+  // Limelights
   public static final String DrivetrainLimelight = "drive-limelight";
   public static final String TurretLimelight = "turret-limelight";
+
+  // PID values
+
+
+  // I wanna be cool!
 }
