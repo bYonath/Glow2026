@@ -8,6 +8,7 @@
 package frc.robot.commands;
 
 import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.controller.ProfiledPIDController;
 import edu.wpi.first.math.filter.SlewRateLimiter;
 import edu.wpi.first.math.geometry.Pose2d;
@@ -17,6 +18,7 @@ import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.math.util.Units;
+import edu.wpi.first.units.measure.LinearVelocity;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.Timer;
@@ -304,10 +306,20 @@ public class DriveCommands {
 
       // We want a target pose which is set through pid from the data collected
       // above
-      
-      
+      PIDController schitzoTurnPID = new PIDController(ANGLE_KP, 0.0, ANGLE_KD);
+      PIDController deathThreatDrivePIDX = new PIDController(0.01, 0.0, 0.0);
+      PIDController deathThreatDrivePIDY = new PIDController(0.01, 0.0, 0.0);
 
-      ChassisSpeeds speeds = new ChassisSpeeds(null, null, null);
+      // Need some conditionals :P
+      Translation2d targetTheFool = new Translation2d(
+        deathThreatDrivePIDX.calculate(ANGLE_KD), 
+        deathThreatDrivePIDY.calculate(ANGLE_KD));
+      
+      // Ngl, I wanna see if this works lol
+      double pleaseGetTheAngleRight = schitzoTurnPID.calculate(ANGLE_KD);
+
+      // Prolly wanna add an if statement :P
+      ChassisSpeeds speeds = new ChassisSpeeds(targetTheFool.getX(), targetTheFool.getY(), pleaseGetTheAngleRight);
 
       drive.runVelocity(speeds);
       
