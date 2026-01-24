@@ -5,13 +5,12 @@
 package frc.robot.subsystems.vision;
 
 import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
 import frc.robot.util.LimelightHelpers;
 
 public class Vision extends SubsystemBase {
-  
+
   // This Might Be Redundant lol
   VisionIO vision;
 
@@ -19,12 +18,9 @@ public class Vision extends SubsystemBase {
   Pose2d pose = LimelightHelpers.getBotPose2d(Constants.DrivetrainLimelight);
 
   /** Creates a new Vision. */
-  public Vision(VisionIO vision) 
-  {
+  public Vision(VisionIO vision) {
     this.vision = vision;
   }
-
-  
 
   @Override
   public void periodic() {

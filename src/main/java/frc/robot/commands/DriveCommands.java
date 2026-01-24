@@ -18,16 +18,12 @@ import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.math.util.Units;
-import edu.wpi.first.units.measure.LinearVelocity;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
-import frc.robot.Constants;
 import frc.robot.subsystems.drive.Drive;
-import frc.robot.util.LimelightHelpers;
-
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.util.LinkedList;
@@ -289,41 +285,38 @@ public class DriveCommands {
 
   // Command for limelight alignment stuff (can be used for the thingi)
   // Trying to use things
-  public static Command pointDrive(
-    Drive drive,
-    Pose2d bot_pose,
-    Pose2d bot_limelight_relative
-  )
-  {
-    return Commands.run(()->
-    {
-      // Check if PID exists here before i do anything else i think
-      Translation2d bot_is_trans = bot_pose.getTranslation();
-      Translation2d bot_lime_trans = bot_limelight_relative.getTranslation();
+  public static Command pointDrive(Drive drive, Pose2d bot_pose, Pose2d bot_limelight_relative) {
+    return Commands.run(
+        () -> {
+          // Check if PID exists here before i do anything else i think
+          Translation2d bot_is_trans = bot_pose.getTranslation();
+          Translation2d bot_lime_trans = bot_limelight_relative.getTranslation();
 
-      Rotation2d current_rotation = bot_pose.getRotation();
-      Rotation2d current_limelight_rotation = bot_limelight_relative.getRotation();
+          Rotation2d current_rotation = bot_pose.getRotation();
+          Rotation2d current_limelight_rotation = bot_limelight_relative.getRotation();
 
-      // We want a target pose which is set through pid from the data collected
-      // above
-      PIDController schitzoTurnPID = new PIDController(ANGLE_KP, 0.0, ANGLE_KD);
-      PIDController deathThreatDrivePIDX = new PIDController(0.01, 0.0, 0.0);
-      PIDController deathThreatDrivePIDY = new PIDController(0.01, 0.0, 0.0);
+          // We want a target pose which is set through pid from the data collected
+          // above
+          PIDController schitzoTurnPID = new PIDController(ANGLE_KP, 0.0, ANGLE_KD);
+          PIDController deathThreatDrivePIDX = new PIDController(0.01, 0.0, 0.0);
+          PIDController deathThreatDrivePIDY = new PIDController(0.01, 0.0, 0.0);
 
-      // Need some conditionals :P
-      Translation2d targetTheFool = new Translation2d(
-        deathThreatDrivePIDX.calculate(ANGLE_KD), 
-        deathThreatDrivePIDY.calculate(ANGLE_KD));
-      
-      // Ngl, I wanna see if this works lol
-      double pleaseGetTheAngleRight = schitzoTurnPID.calculate(ANGLE_KD);
+          // Need some conditionals :P
+          Translation2d targetTheFool =
+              new Translation2d(
+                  deathThreatDrivePIDX.calculate(ANGLE_KD),
+                  deathThreatDrivePIDY.calculate(ANGLE_KD));
 
-      // Prolly wanna add an if statement :P
-      ChassisSpeeds speeds = new ChassisSpeeds(targetTheFool.getX(), targetTheFool.getY(), pleaseGetTheAngleRight);
+          // Ngl, I wanna see if this works lol
+          double pleaseGetTheAngleRight = schitzoTurnPID.calculate(ANGLE_KD);
 
-      drive.runVelocity(speeds);
-      
-    }, drive);
+          // Prolly wanna add an if statement :P
+          ChassisSpeeds speeds =
+              new ChassisSpeeds(targetTheFool.getX(), targetTheFool.getY(), pleaseGetTheAngleRight);
+
+          drive.runVelocity(speeds);
+        },
+        drive);
   }
 
   private static class WheelRadiusCharacterizationState {

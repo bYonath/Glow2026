@@ -29,12 +29,19 @@ public final class Constants {
     REPLAY
   }
 
-  // Limelights
+  // Limelights (Vision Constants as well)
   public static final String DrivetrainLimelight = "drive-limelight";
   public static final String TurretLimelight = "turret-limelight";
 
-  // PID values
-
+  // PID values (For Drivetrain)
+  public static final double DRIVE_P = 0.01;
+  public static final double DRIVE_I = 0.0;
+  public static final double DRIVE_D = 0.1;
 
   // I wanna be cool!
+
+  // Turret Constants
+  public static final int TURRET_MOTOR_ID = 0;
+
+  // 
 }
