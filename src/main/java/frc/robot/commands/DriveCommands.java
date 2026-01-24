@@ -282,8 +282,7 @@ public class DriveCommands {
                     })));
   }
 
-  public static Command pointDrive()
-  {
+  public static Command pointDrive() {
     return null;
   }
 
