@@ -8,8 +8,7 @@ public interface TurretIO {
     System.out.println("Running Turret");
   }
 
-  public default void runSetPoint()
-  {
+  public default void runSetPoint() {
     System.out.println("Set point turret");
   }
 
@@ -17,8 +16,7 @@ public interface TurretIO {
     return 0.0;
   }
 
-  public default void log()
-  {
+  public default void log() {
     Logger.recordOutput("Turret Angle", 0.0);
     Logger.recordOutput("Turret Speed", 0.0);
   }

@@ -7,18 +7,16 @@ package frc.robot.subsystems.indexing;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 public class Indexing extends SubsystemBase {
-  
+
   IndexingIO indexing;
-  
+
   /** Creates a new Indexing. */
-  public Indexing(IndexingIO indexing) 
-  {
-    
+  public Indexing(IndexingIO indexing) {
+    this.indexing = indexing;
   }
 
-  public void run()
-  {
-    indexing.run();
+  public void run(double value) {
+    indexing.run(value);
   }
 
   @Override

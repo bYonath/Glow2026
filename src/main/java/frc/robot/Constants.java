@@ -29,6 +29,13 @@ public final class Constants {
     REPLAY
   }
 
+  // I need c structs in Java, please give them to me b/c i need
+  // data storage thingies
+  public record Gains(double kP, double kI, double kD) {}
+
+  // Tuning stuffs
+  public static final boolean tuningMode = true;
+
   // Limelights (Vision Constants as well)
   public static final String DrivetrainLimelight = "drive-limelight";
   public static final String TurretLimelight = "turret-limelight";
@@ -43,5 +50,9 @@ public final class Constants {
   // Turret Constants
   public static final int TURRET_MOTOR_ID = 0;
 
-  // 
+  // Turret PID?
+  public static final Gains TURRET_PID = new Gains(0.0, 0.0, 0.0);
+
+  // Intake Constants
+  public static final Gains INTAKE_PID = new Gains(0.0, 0.0, 0.0);
 }

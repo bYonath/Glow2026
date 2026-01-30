@@ -4,26 +4,22 @@
 
 package frc.robot.subsystems.turret;
 
-
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 public class Turret extends SubsystemBase {
-  
+
   TurretIO turret;
-  
+
   /** Creates a new Turret. */
-  public Turret(TurretIO turret) 
-  {
+  public Turret(TurretIO turret) {
     this.turret = turret;
   }
 
-  public void run(double value)
-  {
+  public void run(double value) {
     turret.run(value);
   }
 
   // Note to self, Ill probably do stuff with setpoints here
-  
 
   @Override
   public void periodic() {
