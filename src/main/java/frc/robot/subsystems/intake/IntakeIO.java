@@ -8,8 +8,7 @@ public interface IntakeIO {
     System.out.println("This is unpaid labor at its finest");
   }
 
-  public default void runSetpoint(double target)
-  {
+  public default void runSetpoint(double target) {
     System.out.println("Run at setpoint");
   }
 
@@ -18,8 +17,5 @@ public interface IntakeIO {
     Logger.recordOutput("Intake Speed", 0.0);
   }
 
-  public default void updateValues()
-  {
-    
-  }
+  public default void updateValues() {}
 }

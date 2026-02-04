@@ -4,12 +4,17 @@ import org.littletonrobotics.junction.Logger;
 
 public interface TurretIO {
 
-  public default void run(double value) {
+  public default void rotate(double value) {
     System.out.println("Running Turret");
   }
 
-  public default void runSetPoint() {
-    System.out.println("Set point turret");
+  public default void shoot(double value)
+  {
+    System.out.println("Shooting Turret");
+  }
+
+  public default void rotateToAngle(double angle) {
+    System.out.println("turret to angle");
   }
 
   public default double getAngle() {

@@ -304,11 +304,12 @@ public class DriveCommands {
           // Need some conditionals :P
           Translation2d targetTheFool =
               new Translation2d(
-                  deathThreatDrivePIDX.calculate(ANGLE_KD),
-                  deathThreatDrivePIDY.calculate(ANGLE_KD));
+                  deathThreatDrivePIDX.calculate(bot_lime_trans.getX(), 0),
+                  deathThreatDrivePIDY.calculate(bot_lime_trans.getY(), 0));
 
           // Ngl, I wanna see if this works lol
-          double pleaseGetTheAngleRight = schitzoTurnPID.calculate(ANGLE_KD);
+          double pleaseGetTheAngleRight =
+              schitzoTurnPID.calculate(current_limelight_rotation.getDegrees(), 0);
 
           // Prolly wanna add an if statement :P
           ChassisSpeeds speeds =
@@ -317,6 +318,8 @@ public class DriveCommands {
           drive.runVelocity(speeds);
         },
         drive);
+
+    // Currently ready to test i think lol
   }
 
   private static class WheelRadiusCharacterizationState {

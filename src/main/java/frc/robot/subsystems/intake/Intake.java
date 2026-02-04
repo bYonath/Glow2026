@@ -19,8 +19,7 @@ public class Intake extends SubsystemBase {
     intake.run(value);
   }
 
-  public void runSetpoint(double target)
-  {
+  public void runSetpoint(double target) {
     intake.runSetpoint(target);
   }
 

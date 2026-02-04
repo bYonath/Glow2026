@@ -15,11 +15,15 @@ public class Turret extends SubsystemBase {
     this.turret = turret;
   }
 
-  public void run(double value) {
-    turret.run(value);
+  public void rotate(double value) {
+    turret.rotate(value);
   }
 
   // Note to self, Ill probably do stuff with setpoints here
+  public void rotateToAngle(double angle) 
+  {
+    turret.rotateToAngle(angle);
+  }
 
   @Override
   public void periodic() {

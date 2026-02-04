@@ -49,7 +49,7 @@ public final class Constants {
 
   // Turret Constants
   public static final int TURRET_MOTOR_ID = 0;
-
+  public static final int TURRET_SHOOT_MOTOR_ID = 0;
   // Turret PID?
   public static final Gains TURRET_PID = new Gains(0.0, 0.0, 0.0);
 
