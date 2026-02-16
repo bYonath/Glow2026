@@ -4,18 +4,15 @@
 
 package frc.robot.subsystems.vision;
 
-import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import frc.robot.Constants;
-import frc.robot.util.LimelightHelpers;
 
 public class Vision extends SubsystemBase {
 
   // This Might Be Redundant lol
   VisionIO vision;
 
-  double dt_tx = LimelightHelpers.getTX(Constants.DrivetrainLimelight);
-  Pose2d pose = LimelightHelpers.getBotPose2d(Constants.DrivetrainLimelight);
+  // double dt_tx = LimelightHelpers.getTX(Constants.DrivetrainLimelight);
+  // Pose2d pose = LimelightHelpers.getBotPose2d(Constants.DrivetrainLimelight);
 
   /** Creates a new Vision. */
   public Vision(VisionIO vision) {

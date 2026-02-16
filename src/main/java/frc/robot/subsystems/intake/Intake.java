@@ -4,15 +4,31 @@
 
 package frc.robot.subsystems.intake;
 
+import edu.wpi.first.math.controller.PIDController;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.Constants;
+import frc.robot.util.LoggedTunableNumber;
 
 public class Intake extends SubsystemBase {
 
-  IntakeIO intake;
+  private IntakeIO intake;
+
+  private LoggedTunableNumber IntakeP =
+      new LoggedTunableNumber("Intake/kP", Constants.INTAKE_PID.kP());
+  private LoggedTunableNumber IntakeI =
+      new LoggedTunableNumber("Intake/kI", Constants.INTAKE_PID.kI());
+  private LoggedTunableNumber IntakeD =
+      new LoggedTunableNumber("Intake/kD", Constants.INTAKE_PID.kD());
+
+  private PIDController IntakePID;
 
   /** Creates a new Intake. */
   public Intake(IntakeIO intake) {
     this.intake = intake;
+    IntakePID = new PIDController(0, 0, 0);
+    // give this a tolerance of 3 degrees
+    IntakePID.setTolerance(3);
   }
 
   public void run(double value) {
@@ -20,12 +36,22 @@ public class Intake extends SubsystemBase {
   }
 
   public void runSetpoint(double target) {
-    intake.runSetpoint(target);
+    intake.runSetpoint(target, IntakePID);
   }
 
   @Override
   public void periodic() {
     // This method will be called once per scheduler run
     intake.log();
+    intake.updateValues();
+
+    LoggedTunableNumber.ifChanged(
+        hashCode(),
+        thing -> IntakePID.setPID(thing[0], thing[1], thing[2]),
+        IntakeP,
+        IntakeI,
+        IntakeD);
+
+    SmartDashboard.putNumber("Intake Angle", intake.getAngle());
   }
 }

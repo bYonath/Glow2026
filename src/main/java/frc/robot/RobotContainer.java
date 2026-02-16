@@ -8,6 +8,7 @@
 package frc.robot;
 
 import com.pathplanner.lib.auto.AutoBuilder;
+import com.pathplanner.lib.auto.NamedCommands;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj.GenericHID;
@@ -18,6 +19,9 @@ import edu.wpi.first.wpilibj2.command.button.CommandGenericHID;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.commands.DriveCommands;
+import frc.robot.commands.IndexingCommands;
+import frc.robot.commands.IntakeCommands;
+import frc.robot.commands.TurretCommands;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.drive.GyroIO;
@@ -25,10 +29,19 @@ import frc.robot.subsystems.drive.GyroIOPigeon2;
 import frc.robot.subsystems.drive.ModuleIO;
 import frc.robot.subsystems.drive.ModuleIOSim;
 import frc.robot.subsystems.drive.ModuleIOTalonFX;
+import frc.robot.subsystems.indexing.Indexing;
+import frc.robot.subsystems.indexing.IndexingConstants;
+import frc.robot.subsystems.indexing.IndexingIO;
+import frc.robot.subsystems.indexing.IndexingIONeo;
+import frc.robot.subsystems.indexing.IndexingIOSim;
 import frc.robot.subsystems.intake.Intake;
 import frc.robot.subsystems.intake.IntakeIO;
 import frc.robot.subsystems.intake.IntakeIONeo;
 import frc.robot.subsystems.intake.IntakeIOSim;
+import frc.robot.subsystems.turret.Turret;
+import frc.robot.subsystems.turret.TurretIO;
+import frc.robot.subsystems.turret.TurretIONeo;
+import frc.robot.subsystems.turret.TurretIOSim;
 import frc.robot.util.LimelightHelpers;
 import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
 
@@ -43,6 +56,21 @@ public class RobotContainer {
   private final Drive drive;
   // private final Indexing indexing;
   private final Intake intake;
+  private final Turret turret;
+  private final Indexing indexing;
+
+  // Commands
+  private Command ActiveIndexer;
+  private Command IdleIndexer;
+
+  private Command ActiveIntake;
+  private Command ManualIntakeForward;
+  private Command ManualIntakeBackward;
+  private Command IdleIntake;
+
+  private Command IdleTurret;
+  private Command ManualTurret;
+  private Command TargetTurret;
 
   // Controller
   private final CommandXboxController controller = new CommandXboxController(0);
@@ -53,6 +81,7 @@ public class RobotContainer {
 
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
+
     switch (Constants.currentMode) {
       case REAL:
         // Real robot, instantiate hardware IO implementations
@@ -68,6 +97,9 @@ public class RobotContainer {
         // indexing =
         //     new Indexing(new IndexingIONeo());
         intake = new Intake(new IntakeIONeo());
+        turret = new Turret(new TurretIONeo());
+        indexing = new Indexing(new IndexingIONeo());
+
         break;
 
       case SIM:
@@ -80,9 +112,10 @@ public class RobotContainer {
                 new ModuleIOSim(TunerConstants.BackLeft),
                 new ModuleIOSim(TunerConstants.BackRight));
 
-        // indexing =
-        //     new Indexing(new IndexingIOSim());
+        indexing =new Indexing(new IndexingIOSim());
         intake = new Intake(new IntakeIOSim());
+        turret = new Turret(new TurretIOSim());
+
         break;
 
       default:
@@ -95,10 +128,44 @@ public class RobotContainer {
                 new ModuleIO() {},
                 new ModuleIO() {});
         intake = new Intake(new IntakeIO() {});
-        // indexing = new Indexing(new IndexingIO() {});
+        indexing = new Indexing(new IndexingIO() {});
+        turret = new Turret(new TurretIO() {});
 
         break;
     }
+
+    // Create Commands (I may remove these lol)
+
+    // Indexer
+    IdleIndexer = IndexingCommands.runIndexer(indexing, 0);
+    ActiveIndexer = IndexingCommands.runIndexer(indexing, IndexingConstants.INDEXING_RUN_VALUE);
+
+    // Intake
+    ActiveIntake = IntakeCommands.runIntake(intake, 0);
+    IdleIntake = IntakeCommands.runIntake(intake, 0);
+    ManualIntakeForward = IntakeCommands.manualIntake(intake, 0.2);
+    ManualIntakeBackward = IntakeCommands.manualIntake(intake, -0.2);
+
+    // Turret
+    IdleTurret = TurretCommands.idleTurret(turret);
+    ManualTurret = TurretCommands.manualTurret(turret, 0);
+    TargetTurret = TurretCommands.targetAngle(turret);
+
+    // Set Default commands
+    indexing.setDefaultCommand(IdleIndexer);
+    intake.setDefaultCommand(IdleIntake);
+    turret.setDefaultCommand(IdleTurret);
+
+    // Register Commands (Pathplanner)
+    NamedCommands.registerCommand("Aim_Turret", 
+        Commands.runOnce(()->{TurretCommands.targetAngle(turret);}, turret));
+    NamedCommands.registerCommand(
+        "Stop_Turret",
+        Commands.runOnce(
+            () -> {
+              TargetTurret.end(true);
+            },
+            turret));
 
     // Set up auto routines
     autoChooser = new LoggedDashboardChooser<>("Auto Choices", AutoBuilder.buildAutoChooser());
@@ -139,28 +206,28 @@ public class RobotContainer {
             () -> -controller.getRightX()));
 
     // Lock to 0° when A button is held
-    controller
-        .a()
-        .whileTrue(
-            DriveCommands.joystickDriveAtAngle(
-                drive,
-                () -> -controller.getLeftY(),
-                () -> -controller.getLeftX(),
-                () -> Rotation2d.kZero));
+    // controller
+    //     .a()
+    //     .whileTrue(
+    //         DriveCommands.joystickDriveAtAngle(
+    //             drive,
+    //             () -> -controller.getLeftY(),
+    //             () -> -controller.getLeftX(),
+    //             () -> Rotation2d.kZero));
 
     // Switch to X pattern when X button is pressed
-    controller.x().onTrue(Commands.runOnce(drive::stopWithX, drive));
+    // controller.x().onTrue(Commands.runOnce(drive::stopWithX, drive));
 
     // Reset gyro to 0° when B button is pressed
-    controller
-        .b()
-        .onTrue(
-            Commands.runOnce(
-                    () ->
-                        drive.setPose(
-                            new Pose2d(drive.getPose().getTranslation(), Rotation2d.kZero)),
-                    drive)
-                .ignoringDisable(true));
+    // controller
+    //     .b()
+    //     .onTrue(
+    //         Commands.runOnce(
+    //                 () ->
+    //                     drive.setPose(
+    //                         new Pose2d(drive.getPose().getTranslation(), Rotation2d.kZero)),
+    //                 drive)
+    //             .ignoringDisable(true));
 
     // Setpoint drive test command button thing
     controller
@@ -170,6 +237,12 @@ public class RobotContainer {
                 drive,
                 drive.getPose(),
                 LimelightHelpers.getBotPose2d(Constants.DrivetrainLimelight)));
+
+    controller.a().whileTrue(TargetTurret);
+
+    controller.x().whileTrue(ManualIntakeBackward);
+    controller.b().whileTrue(ManualIntakeForward);
+
   }
 
   /**

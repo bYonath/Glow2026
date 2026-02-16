@@ -33,6 +33,8 @@ public final class Constants {
   // data storage thingies
   public record Gains(double kP, double kI, double kD) {}
 
+  public static final double GOAL_HEIGHT = 20;
+
   // Tuning stuffs
   public static final boolean tuningMode = true;
 
@@ -50,9 +52,26 @@ public final class Constants {
   // Turret Constants
   public static final int TURRET_MOTOR_ID = 0;
   public static final int TURRET_SHOOT_MOTOR_ID = 0;
+  // Gear Stuffs
+  public static final int TURRET_MAIN_GEAR = 200;
+  public static final int TURRET_ENCODER_GEAR = 0;
+  // Offset
+  public static final double TURRET_OFFSET = 0;
+  // Limelight Turret Height
+  public static final double LIMELIGHT_TURRET_HEIGHT = 0;
+  public static final double LIMELIGHT_ANGLE = 0;
+
   // Turret PID?
   public static final Gains TURRET_PID = new Gains(0.0, 0.0, 0.0);
 
+  public static final int TURRET_ENCODER_PORT = 1;
+  public static final int SHOOTER_ENCODER_PORT = 2;
+
   // Intake Constants
   public static final Gains INTAKE_PID = new Gains(0.0, 0.0, 0.0);
+
+  public static final int INTAKE_ENCODER_PORT = 0;
+
+  public static final double INTAKE_OFFSET = 0;
+  public static final double INTAKE_RUN_VALUE = 0.3;
 }
