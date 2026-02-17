@@ -9,8 +9,6 @@ package frc.robot;
 
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.auto.NamedCommands;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj.GenericHID;
 import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -34,10 +32,14 @@ import frc.robot.subsystems.indexing.IndexingConstants;
 import frc.robot.subsystems.indexing.IndexingIO;
 import frc.robot.subsystems.indexing.IndexingIONeo;
 import frc.robot.subsystems.indexing.IndexingIOSim;
-import frc.robot.subsystems.intake.Intake;
-import frc.robot.subsystems.intake.IntakeIO;
-import frc.robot.subsystems.intake.IntakeIONeo;
-import frc.robot.subsystems.intake.IntakeIOSim;
+import frc.robot.subsystems.intake.arm.IntakeArm;
+import frc.robot.subsystems.intake.arm.IntakeArmIO;
+import frc.robot.subsystems.intake.arm.IntakeArmIONeo;
+import frc.robot.subsystems.intake.arm.IntakeArmIOSim;
+import frc.robot.subsystems.intake.roller.IntakeRoller;
+import frc.robot.subsystems.intake.roller.IntakeRollerIO;
+import frc.robot.subsystems.intake.roller.IntakeRollerNeo;
+import frc.robot.subsystems.intake.roller.IntakeRollerSim;
 import frc.robot.subsystems.turret.Turret;
 import frc.robot.subsystems.turret.TurretIO;
 import frc.robot.subsystems.turret.TurretIONeo;
@@ -54,8 +56,11 @@ import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
 public class RobotContainer {
   // Subsystems
   private final Drive drive;
-  // private final Indexing indexing;
-  private final Intake intake;
+  
+  // Intake
+  private final IntakeArm intakeArm;
+  private final IntakeRoller intakeRoller;
+
   private final Turret turret;
   private final Indexing indexing;
 
@@ -63,14 +68,21 @@ public class RobotContainer {
   private Command ActiveIndexer;
   private Command IdleIndexer;
 
-  private Command ActiveIntake;
-  private Command ManualIntakeForward;
-  private Command ManualIntakeBackward;
-  private Command IdleIntake;
+  // Intake Roller
+  private Command ActiveIntakeRoller;
+  private Command ReverseIntakeRoller;
+  private Command IdleIntakeRoller;
+
+
+  // IntakeArm
+  private Command ManualIntakeArmForward;
+  private Command ManualIntakeArmBackward;
+  private Command IdleIntakeArm;
 
   private Command IdleTurret;
   private Command ManualTurret;
   private Command TargetTurret;
+  private Command ShootTurret;
 
   // Controller
   private final CommandXboxController controller = new CommandXboxController(0);
@@ -96,7 +108,8 @@ public class RobotContainer {
                 new ModuleIOTalonFX(TunerConstants.BackRight));
         // indexing =
         //     new Indexing(new IndexingIONeo());
-        intake = new Intake(new IntakeIONeo());
+        intakeArm = new IntakeArm(new IntakeArmIONeo());
+        intakeRoller = new IntakeRoller(new IntakeRollerNeo());
         turret = new Turret(new TurretIONeo());
         indexing = new Indexing(new IndexingIONeo());
 
@@ -112,8 +125,11 @@ public class RobotContainer {
                 new ModuleIOSim(TunerConstants.BackLeft),
                 new ModuleIOSim(TunerConstants.BackRight));
 
-        indexing =new Indexing(new IndexingIOSim());
-        intake = new Intake(new IntakeIOSim());
+        indexing = new Indexing(new IndexingIOSim());
+
+        intakeArm = new IntakeArm(new IntakeArmIOSim());
+        intakeRoller = new IntakeRoller(new IntakeRollerSim());
+
         turret = new Turret(new TurretIOSim());
 
         break;
@@ -127,7 +143,10 @@ public class RobotContainer {
                 new ModuleIO() {},
                 new ModuleIO() {},
                 new ModuleIO() {});
-        intake = new Intake(new IntakeIO() {});
+
+        intakeArm = new IntakeArm(new IntakeArmIO() {});
+        intakeRoller = new IntakeRoller(new IntakeRollerIO() {});
+
         indexing = new Indexing(new IndexingIO() {});
         turret = new Turret(new TurretIO() {});
 
@@ -137,28 +156,39 @@ public class RobotContainer {
     // Create Commands (I may remove these lol)
 
     // Indexer
-    IdleIndexer = IndexingCommands.runIndexer(indexing, 0);
+    IdleIndexer = IndexingCommands.runIndexer(indexing, 0.0);
     ActiveIndexer = IndexingCommands.runIndexer(indexing, IndexingConstants.INDEXING_RUN_VALUE);
 
-    // Intake
-    ActiveIntake = IntakeCommands.runIntake(intake, 0);
-    IdleIntake = IntakeCommands.runIntake(intake, 0);
-    ManualIntakeForward = IntakeCommands.manualIntake(intake, 0.2);
-    ManualIntakeBackward = IntakeCommands.manualIntake(intake, -0.2);
+    // Intake (separate the roller into a separate subsystem)
+    ActiveIntakeRoller = IntakeCommands.runIntakeRoller(intakeRoller, -0.85);
+    ReverseIntakeRoller = IntakeCommands.runIntakeRoller(intakeRoller, 0.85);
+    IdleIntakeRoller = IntakeCommands.runIntakeRoller(intakeRoller, 0);
+    
 
     // Turret
     IdleTurret = TurretCommands.idleTurret(turret);
     ManualTurret = TurretCommands.manualTurret(turret, 0);
     TargetTurret = TurretCommands.targetAngle(turret);
 
+    // Shoot turret commands
+    ShootTurret = TurretCommands.shootTurret(turret, 0.5);
+
     // Set Default commands
     indexing.setDefaultCommand(IdleIndexer);
-    intake.setDefaultCommand(IdleIntake);
+
+    intakeArm.setDefaultCommand(IdleIntakeArm);
+    intakeRoller.setDefaultCommand(IdleIntakeRoller);
+
     turret.setDefaultCommand(IdleTurret);
 
     // Register Commands (Pathplanner)
-    NamedCommands.registerCommand("Aim_Turret", 
-        Commands.runOnce(()->{TurretCommands.targetAngle(turret);}, turret));
+    NamedCommands.registerCommand(
+        "Aim_Turret",
+        Commands.runOnce(
+            () -> {
+              TurretCommands.targetAngle(turret);
+            },
+            turret));
     NamedCommands.registerCommand(
         "Stop_Turret",
         Commands.runOnce(
@@ -204,31 +234,7 @@ public class RobotContainer {
             () -> -controller.getLeftY(),
             () -> -controller.getLeftX(),
             () -> -controller.getRightX()));
-
-    // Lock to 0° when A button is held
-    // controller
-    //     .a()
-    //     .whileTrue(
-    //         DriveCommands.joystickDriveAtAngle(
-    //             drive,
-    //             () -> -controller.getLeftY(),
-    //             () -> -controller.getLeftX(),
-    //             () -> Rotation2d.kZero));
-
-    // Switch to X pattern when X button is pressed
-    // controller.x().onTrue(Commands.runOnce(drive::stopWithX, drive));
-
-    // Reset gyro to 0° when B button is pressed
-    // controller
-    //     .b()
-    //     .onTrue(
-    //         Commands.runOnce(
-    //                 () ->
-    //                     drive.setPose(
-    //                         new Pose2d(drive.getPose().getTranslation(), Rotation2d.kZero)),
-    //                 drive)
-    //             .ignoringDisable(true));
-
+    
     // Setpoint drive test command button thing
     controller
         .y()
@@ -240,9 +246,14 @@ public class RobotContainer {
 
     controller.a().whileTrue(TargetTurret);
 
-    controller.x().whileTrue(ManualIntakeBackward);
-    controller.b().whileTrue(ManualIntakeForward);
+    controller.x().whileTrue(ManualIntakeArmBackward);
+    controller.b().whileTrue(ManualIntakeArmForward);
 
+    controller.leftBumper().whileTrue(ReverseIntakeRoller);
+    controller.rightBumper().whileTrue(ActiveIntakeRoller);
+
+    controller.leftTrigger().whileTrue(ActiveIndexer);
+    controller.rightTrigger().whileTrue(ShootTurret);
   }
 
   /**

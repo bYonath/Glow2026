@@ -2,11 +2,12 @@ package frc.robot.commands;
 
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
-import frc.robot.subsystems.intake.Intake;
+import frc.robot.subsystems.intake.arm.IntakeArm;
+import frc.robot.subsystems.intake.roller.IntakeRoller;
 
 public class IntakeCommands {
 
-  public static Command runIntake(Intake intake, double setpoint) {
+  public static Command rotateIntake(IntakeArm intake, double setpoint) {
     return Commands.run(
         () -> {
           intake.runSetpoint(setpoint);
@@ -14,10 +15,19 @@ public class IntakeCommands {
         intake);
   }
 
-  public static Command manualIntake(Intake intake, double value)
-  {
-    return Commands.run(()->{
-      intake.run(value);
-    }, intake);
+  public static Command manualRotateIntake(IntakeArm intakeArm, double value) {
+    return Commands.run(
+        () -> {
+          intakeArm.run(value);
+        },
+        intakeArm);
+  }
+
+  public static Command runIntakeRoller(IntakeRoller intakeRoller, double value) {
+    return Commands.run(
+        () -> {
+          intakeRoller.run(value);
+        },
+        intakeRoller);
   }
 }

@@ -50,8 +50,8 @@ public final class Constants {
   // I wanna be cool!
 
   // Turret Constants
-  public static final int TURRET_MOTOR_ID = 0;
-  public static final int TURRET_SHOOT_MOTOR_ID = 0;
+  public static final int TURRET_MOTOR_ID = 18;
+  public static final int TURRET_SHOOT_MOTOR_ID = 20;
   // Gear Stuffs
   public static final int TURRET_MAIN_GEAR = 200;
   public static final int TURRET_ENCODER_GEAR = 0;

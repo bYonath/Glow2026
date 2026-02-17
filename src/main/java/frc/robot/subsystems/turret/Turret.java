@@ -37,6 +37,10 @@ public class Turret extends SubsystemBase {
     turret.rotate(value);
   }
 
+  public void shoot(double value) {
+    turret.shoot(value);
+  }
+
   // Compute stuff (found this off youtube)
   // remind me to actually get the stuff lmao
   // Study Trig functions and calculations this week
@@ -45,7 +49,8 @@ public class Turret extends SubsystemBase {
     double angleToGoalDegrees = Constants.LIMELIGHT_ANGLE + getTy();
     double angleToGoalRadians = Math.toRadians(angleToGoalDegrees);
 
-    return (Constants.GOAL_HEIGHT - Constants.LIMELIGHT_TURRET_HEIGHT) / Math.tan(angleToGoalRadians);
+    return (Constants.GOAL_HEIGHT - Constants.LIMELIGHT_TURRET_HEIGHT)
+        / Math.tan(angleToGoalRadians);
   }
   // Hopefully calculates the target angle
   public double getTargetAngle() {

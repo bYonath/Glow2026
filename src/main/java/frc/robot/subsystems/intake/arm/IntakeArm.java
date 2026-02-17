@@ -2,7 +2,7 @@
 // Open Source Software; you can modify and/or share it under the terms of
 // the WPILib BSD license file in the root directory of this project.
 
-package frc.robot.subsystems.intake;
+package frc.robot.subsystems.intake.arm;
 
 import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
@@ -10,9 +10,9 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
 import frc.robot.util.LoggedTunableNumber;
 
-public class Intake extends SubsystemBase {
+public class IntakeArm extends SubsystemBase {
 
-  private IntakeIO intake;
+  private IntakeArmIO intake;
 
   private LoggedTunableNumber IntakeP =
       new LoggedTunableNumber("Intake/kP", Constants.INTAKE_PID.kP());
@@ -24,7 +24,7 @@ public class Intake extends SubsystemBase {
   private PIDController IntakePID;
 
   /** Creates a new Intake. */
-  public Intake(IntakeIO intake) {
+  public IntakeArm(IntakeArmIO intake) {
     this.intake = intake;
     IntakePID = new PIDController(0, 0, 0);
     // give this a tolerance of 3 degrees

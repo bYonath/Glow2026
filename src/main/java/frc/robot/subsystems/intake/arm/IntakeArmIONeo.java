@@ -1,39 +1,37 @@
-package frc.robot.subsystems.intake;
+package frc.robot.subsystems.intake.arm;
 
-import com.revrobotics.spark.SparkLowLevel.MotorType;
-import com.revrobotics.spark.config.SparkMaxConfig;
-import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.PersistMode;
 import com.revrobotics.ResetMode;
+import com.revrobotics.spark.SparkFlex;
+import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
+import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
+import com.revrobotics.spark.config.SparkMaxConfig;
 import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.wpilibj.DutyCycleEncoder;
-import edu.wpi.first.wpilibj.Encoder;
 import frc.robot.Constants;
-
 import org.littletonrobotics.junction.Logger;
 
-public class IntakeIONeo implements IntakeIO {
+public class IntakeArmIONeo implements IntakeArmIO {
 
   private DutyCycleEncoder IntakeEncoder;
   private SparkMax IntakeMotor;
 
   private SparkMaxConfig IntakeMotorConfig;
 
-  public IntakeIONeo() {
-    IntakeEncoder = new DutyCycleEncoder(0);
-    IntakeMotor = new SparkMax(0, MotorType.kBrushless);
+  public IntakeArmIONeo() {
+    IntakeEncoder = new DutyCycleEncoder(1);
+    IntakeMotor = new SparkMax(22, MotorType.kBrushless);
 
     IntakeMotorConfig = new SparkMaxConfig();
     IntakeMotorConfig.idleMode(IdleMode.kBrake);
 
-    IntakeMotor.configure(IntakeMotorConfig, 
-      ResetMode.kResetSafeParameters, 
-      PersistMode.kPersistParameters);
+    IntakeMotor.configure(
+        IntakeMotorConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
   }
 
-  public double getAngle()
-  {
+  public double getAngle() {
+    // System.out.println(IntakeEncoder.get());
     return IntakeEncoder.get() - Constants.INTAKE_OFFSET;
   }
 

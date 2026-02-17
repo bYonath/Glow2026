@@ -1,16 +1,15 @@
-package frc.robot.subsystems.intake;
+package frc.robot.subsystems.intake.arm;
 
 import com.revrobotics.sim.SparkMaxSim;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
-import frc.robot.Constants;
 import frc.robot.util.LoggedTunableNumber;
 import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.mechanism.LoggedMechanism2d;
 import org.littletonrobotics.junction.mechanism.LoggedMechanismLigament2d;
 import org.littletonrobotics.junction.mechanism.LoggedMechanismRoot2d;
 
-public class IntakeIOSim implements IntakeIO {
+public class IntakeArmIOSim implements IntakeArmIO {
 
   private LoggedMechanism2d intakeMech;
   private LoggedMechanismLigament2d intakeArmThing;
@@ -29,7 +28,7 @@ public class IntakeIOSim implements IntakeIO {
   private SparkMax intakeMotor;
   private SparkMaxSim intakeMotorSim;
 
-  public IntakeIOSim() {
+  public IntakeArmIOSim() {
     intakeMech = new LoggedMechanism2d(3, 3);
     intakeRoot =
         intakeMech.getRoot("intake_root", SimIntakePosX.getAsDouble(), SimIntakePosY.getAsDouble());

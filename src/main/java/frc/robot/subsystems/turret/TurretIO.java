@@ -5,11 +5,11 @@ import org.littletonrobotics.junction.Logger;
 public interface TurretIO {
 
   public default void rotate(double value) {
-    //System.out.println("Running Turret");
+    // System.out.println("Running Turret");
   }
 
   public default void shoot(double value) {
-    //System.out.println("Shooting Turret");
+    // System.out.println("Shooting Turret");
   }
 
   public default double getAngle() {

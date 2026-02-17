@@ -19,6 +19,16 @@ public class TurretCommands {
     return Commands.run(
         () -> {
           turret.rotate(0);
+          // turret.shoot(0);
+        },
+        turret);
+  }
+
+  public static Command shootTurret(Turret turret, double value) {
+    return Commands.run(
+        () -> {
+          turret.shoot(value);
+          System.out.println("Shooting");
         },
         turret);
   }

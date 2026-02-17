@@ -1,31 +1,32 @@
 package frc.robot.subsystems.indexing;
 
-import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkFlex;
+import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
 
 public class IndexingIONeo implements IndexingIO {
 
-  private SparkMax indexMotor1;
-  private SparkMax indexMotor2;
-  private SparkFlex indexMotor3;
-  
+  private SparkMax indexright;
+  private SparkMax indexleft;
+  private SparkFlex indexMotorkick;
+
   private SparkMax indexMotorThingiThatGoesSpinLikeSomeMadPerson;
 
   public IndexingIONeo() {
-    indexMotor1 = new SparkMax(0, MotorType.kBrushless);
-    indexMotor2 = new SparkMax(0, MotorType.kBrushless);
-    indexMotor3 = new SparkFlex(0, MotorType.kBrushless);
+    indexright = new SparkMax(23, MotorType.kBrushless);
+    indexleft = new SparkMax(21, MotorType.kBrushless);
+    indexMotorkick = new SparkFlex(15, MotorType.kBrushless);
 
-    indexMotorThingiThatGoesSpinLikeSomeMadPerson = new SparkMax(0, MotorType.kBrushless);
+    indexMotorThingiThatGoesSpinLikeSomeMadPerson = new SparkMax(16, MotorType.kBrushless);
   }
 
   public void run(double value) {
-    indexMotor2.set(value);
+    indexMotorkick.set(value);
+    indexright.set(value);
+    indexleft.set(value);
   }
 
-  public void runThatThingForever(double value)
-  {
+  public void runThatThingForever(double value) {
     indexMotorThingiThatGoesSpinLikeSomeMadPerson.set(value);
   }
 }

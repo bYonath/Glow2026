@@ -4,10 +4,10 @@ import com.revrobotics.PersistMode;
 import com.revrobotics.ResetMode;
 import com.revrobotics.spark.SparkFlex;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
+import com.revrobotics.spark.SparkMax;
+import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkFlexConfig;
 import com.revrobotics.spark.config.SparkMaxConfig;
-import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
-import com.revrobotics.spark.SparkMax;
 import edu.wpi.first.wpilibj.DutyCycleEncoder;
 import frc.robot.Constants;
 import frc.robot.util.LimelightHelpers;
@@ -31,40 +31,37 @@ public class TurretIONeo implements TurretIO {
   public TurretIONeo() {
     // Turret Rotation Mechanism
     turretMotor = new SparkMax(Constants.TURRET_MOTOR_ID, MotorType.kBrushless);
-    turretEncoder = new DutyCycleEncoder(Constants.TURRET_ENCODER_PORT);
+    turretEncoder = new DutyCycleEncoder(0);
 
     // Shooter Configuration
     turretMotorConfig = new SparkMaxConfig();
     turretMotorConfig.idleMode(IdleMode.kBrake);
 
-    turretMotor.configure(turretMotorConfig, 
-      ResetMode.kResetSafeParameters, 
-      PersistMode.kPersistParameters);
+    turretMotor.configure(
+        turretMotorConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
 
     // Shooting Mechanism
-    shootMotor = new SparkFlex(0, MotorType.kBrushless);
+    shootMotor = new SparkFlex(Constants.TURRET_SHOOT_MOTOR_ID, MotorType.kBrushless);
     shootEncoder = new DutyCycleEncoder(Constants.SHOOTER_ENCODER_PORT);
 
     // Shooter Configuration
     shootMotorConfig = new SparkFlexConfig();
     shootMotorConfig.idleMode(IdleMode.kBrake);
 
-    shootMotor.configure(shootMotorConfig, 
-      ResetMode.kResetSafeParameters, 
-      PersistMode.kPersistParameters);
+    shootMotor.configure(
+        shootMotorConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
   }
 
   public void rotate(double value) {
     turretMotor.set(value);
   }
 
-  public void shoot(double value)
-  {
+  public void shoot(double value) {
     shootMotor.set(value);
   }
 
   public double getAngle() {
-    return( (turretEncoder.get() - Constants.TURRET_OFFSET)
+    return ((turretEncoder.get() - Constants.TURRET_OFFSET)
         * ((double) Constants.TURRET_ENCODER_GEAR / Constants.TURRET_MAIN_GEAR));
   }
 

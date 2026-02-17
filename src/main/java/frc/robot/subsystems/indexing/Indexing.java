@@ -17,7 +17,11 @@ public class Indexing extends SubsystemBase {
 
   public void run(double value) {
     indexing.run(value);
-    indexing.runThatThingForever(IndexingConstants.INDEXER_MOTOR_IDK_WHAT_IT_IS_VALUE_FOR_RUNNING_IDC);
+  }
+
+  public void runAgi() {
+    indexing.runThatThingForever(
+        IndexingConstants.INDEXER_MOTOR_IDK_WHAT_IT_IS_VALUE_FOR_RUNNING_IDC);
   }
 
   @Override
