@@ -8,7 +8,6 @@
 package frc.robot;
 
 import com.pathplanner.lib.auto.AutoBuilder;
-import com.pathplanner.lib.auto.NamedCommands;
 import edu.wpi.first.wpilibj.GenericHID;
 import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -16,11 +15,16 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandGenericHID;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import frc.robot.commands.ClimbCommands;
 import frc.robot.commands.DriveCommands;
 import frc.robot.commands.IndexingCommands;
 import frc.robot.commands.IntakeCommands;
 import frc.robot.commands.TurretCommands;
 import frc.robot.generated.TunerConstants;
+import frc.robot.subsystems.climb.Climb;
+import frc.robot.subsystems.climb.ClimbIO;
+import frc.robot.subsystems.climb.ClimbIOKraken;
+import frc.robot.subsystems.climb.ClimbIOSim;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.drive.GyroIO;
 import frc.robot.subsystems.drive.GyroIOPigeon2;
@@ -32,6 +36,10 @@ import frc.robot.subsystems.indexing.IndexingConstants;
 import frc.robot.subsystems.indexing.IndexingIO;
 import frc.robot.subsystems.indexing.IndexingIONeo;
 import frc.robot.subsystems.indexing.IndexingIOSim;
+import frc.robot.subsystems.indexing.aggitationbar.AggitationBar;
+import frc.robot.subsystems.indexing.aggitationbar.AggitationIO;
+import frc.robot.subsystems.indexing.aggitationbar.AggitationIOKraken;
+import frc.robot.subsystems.indexing.aggitationbar.AggitationIOSim;
 import frc.robot.subsystems.intake.arm.IntakeArm;
 import frc.robot.subsystems.intake.arm.IntakeArmIO;
 import frc.robot.subsystems.intake.arm.IntakeArmIONeo;
@@ -45,6 +53,7 @@ import frc.robot.subsystems.turret.TurretIO;
 import frc.robot.subsystems.turret.TurretIONeo;
 import frc.robot.subsystems.turret.TurretIOSim;
 import frc.robot.util.LimelightHelpers;
+import frc.robot.util.LoggedTunableNumber;
 import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
 
 /**
@@ -56,7 +65,7 @@ import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
 public class RobotContainer {
   // Subsystems
   private final Drive drive;
-  
+
   // Intake
   private final IntakeArm intakeArm;
   private final IntakeRoller intakeRoller;
@@ -64,25 +73,48 @@ public class RobotContainer {
   private final Turret turret;
   private final Indexing indexing;
 
+  private final AggitationBar aggitationBar;
+
+  private final Climb climb;
+
   // Commands
+
+  // Indexer
   private Command ActiveIndexer;
   private Command IdleIndexer;
+
+  private Command IndexerRollerThing;
 
   // Intake Roller
   private Command ActiveIntakeRoller;
   private Command ReverseIntakeRoller;
   private Command IdleIntakeRoller;
 
-
   // IntakeArm
   private Command ManualIntakeArmForward;
   private Command ManualIntakeArmBackward;
   private Command IdleIntakeArm;
 
+  private Command IntakeActive;
+  private Command IntakeStowed;
+
+  // Turret
   private Command IdleTurret;
-  private Command ManualTurret;
-  private Command TargetTurret;
+  private Command ManualTurretLeft;
+  private Command ManualTurretRight;
   private Command ShootTurret;
+
+  public Command FurryTurretUwUOwO;
+
+  private Command UpTurret;
+  private Command DownTurret;
+
+  private Command UpClimb;
+  private Command DownClimb;
+  private Command IdleClimb;
+
+  private Command ClimbReady;
+  private Command ClimbActive;
 
   // Controller
   private final CommandXboxController controller = new CommandXboxController(0);
@@ -90,6 +122,9 @@ public class RobotContainer {
 
   // Dashboard inputs
   private final LoggedDashboardChooser<Command> autoChooser;
+  private LoggedTunableNumber shooterSpeed = new LoggedTunableNumber("Shooter/Run_Value", 0.1);
+
+  private boolean idiotProofShoot = false;
 
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
@@ -106,12 +141,12 @@ public class RobotContainer {
                 new ModuleIOTalonFX(TunerConstants.FrontRight),
                 new ModuleIOTalonFX(TunerConstants.BackLeft),
                 new ModuleIOTalonFX(TunerConstants.BackRight));
-        // indexing =
-        //     new Indexing(new IndexingIONeo());
+        indexing = new Indexing(new IndexingIONeo());
         intakeArm = new IntakeArm(new IntakeArmIONeo());
         intakeRoller = new IntakeRoller(new IntakeRollerNeo());
         turret = new Turret(new TurretIONeo());
-        indexing = new Indexing(new IndexingIONeo());
+        aggitationBar = new AggitationBar(new AggitationIOKraken());
+        climb = new Climb(new ClimbIOKraken());
 
         break;
 
@@ -130,7 +165,11 @@ public class RobotContainer {
         intakeArm = new IntakeArm(new IntakeArmIOSim());
         intakeRoller = new IntakeRoller(new IntakeRollerSim());
 
+        aggitationBar = new AggitationBar(new AggitationIOSim());
+
         turret = new Turret(new TurretIOSim());
+
+        climb = new Climb(new ClimbIOSim());
 
         break;
 
@@ -148,7 +187,11 @@ public class RobotContainer {
         intakeRoller = new IntakeRoller(new IntakeRollerIO() {});
 
         indexing = new Indexing(new IndexingIO() {});
+        aggitationBar = new AggitationBar(new AggitationIO() {});
+
         turret = new Turret(new TurretIO() {});
+
+        climb = new Climb(new ClimbIO() {});
 
         break;
     }
@@ -159,43 +202,50 @@ public class RobotContainer {
     IdleIndexer = IndexingCommands.runIndexer(indexing, 0.0);
     ActiveIndexer = IndexingCommands.runIndexer(indexing, IndexingConstants.INDEXING_RUN_VALUE);
 
+    // IndexerRollerThing = IndexingCommands.runAggitator(aggitationBar, 0.3);
+
     // Intake (separate the roller into a separate subsystem)
-    ActiveIntakeRoller = IntakeCommands.runIntakeRoller(intakeRoller, -0.85);
-    ReverseIntakeRoller = IntakeCommands.runIntakeRoller(intakeRoller, 0.85);
+    ActiveIntakeRoller = IntakeCommands.runIntakeRoller(intakeRoller, -0.75);
+    ReverseIntakeRoller = IntakeCommands.runIntakeRoller(intakeRoller, 0.75);
     IdleIntakeRoller = IntakeCommands.runIntakeRoller(intakeRoller, 0);
-    
 
     // Turret
     IdleTurret = TurretCommands.idleTurret(turret);
-    ManualTurret = TurretCommands.manualTurret(turret, 0);
-    TargetTurret = TurretCommands.targetAngle(turret);
+    ManualTurretLeft = TurretCommands.manualTurret(turret, 0.2);
+    ManualTurretRight = TurretCommands.manualTurret(turret, -0.2);
+    // TargetTurret = TurretCommands.targetAngle(turret);
+
+    ManualIntakeArmBackward = IntakeCommands.manualRotateIntake(intakeArm, 0.1);
+    ManualIntakeArmForward = IntakeCommands.manualRotateIntake(intakeArm, -0.1);
+    IdleIntakeArm = IntakeCommands.manualRotateIntake(intakeArm, 0);
+
+    IntakeActive = IntakeCommands.rotateIntake(intakeArm, -111.26953125);
+    IntakeStowed = IntakeCommands.rotateIntake(intakeArm, -418.37890625);
 
     // Shoot turret commands
-    ShootTurret = TurretCommands.shootTurret(turret, 0.5);
+    ShootTurret = TurretCommands.shootTurret(turret, shooterSpeed.getAsDouble());
+
+    // Turret angle stuffs
+    UpTurret = TurretCommands.angleTurret(turret, 0.05);
+    DownTurret = TurretCommands.angleTurret(turret, -0.05);
+
+    UpClimb = ClimbCommands.runClimb(climb, 1);
+    DownClimb = ClimbCommands.runClimb(climb, -1);
+    IdleClimb = ClimbCommands.runClimb(climb, 0);
+    ClimbReady = ClimbCommands.climbToSetpoint(climb, 80);
+
+    FurryTurretUwUOwO = TurretCommands.targetSetpoint(turret, 0);
 
     // Set Default commands
     indexing.setDefaultCommand(IdleIndexer);
+    aggitationBar.setDefaultCommand(IndexingCommands.runAggitator(aggitationBar, -0.1));
 
     intakeArm.setDefaultCommand(IdleIntakeArm);
     intakeRoller.setDefaultCommand(IdleIntakeRoller);
 
     turret.setDefaultCommand(IdleTurret);
 
-    // Register Commands (Pathplanner)
-    NamedCommands.registerCommand(
-        "Aim_Turret",
-        Commands.runOnce(
-            () -> {
-              TurretCommands.targetAngle(turret);
-            },
-            turret));
-    NamedCommands.registerCommand(
-        "Stop_Turret",
-        Commands.runOnce(
-            () -> {
-              TargetTurret.end(true);
-            },
-            turret));
+    climb.setDefaultCommand(IdleClimb);
 
     // Set up auto routines
     autoChooser = new LoggedDashboardChooser<>("Auto Choices", AutoBuilder.buildAutoChooser());
@@ -234,7 +284,7 @@ public class RobotContainer {
             () -> -controller.getLeftY(),
             () -> -controller.getLeftX(),
             () -> -controller.getRightX()));
-    
+
     // Setpoint drive test command button thing
     controller
         .y()
@@ -244,16 +294,113 @@ public class RobotContainer {
                 drive.getPose(),
                 LimelightHelpers.getBotPose2d(Constants.DrivetrainLimelight)));
 
-    controller.a().whileTrue(TargetTurret);
+    controller.rightBumper().whileTrue(ManualTurretLeft);
+    controller.leftBumper().whileTrue(ManualTurretRight);
 
-    controller.x().whileTrue(ManualIntakeArmBackward);
-    controller.b().whileTrue(ManualIntakeArmForward);
+    controller.x().whileTrue(UpTurret);
+    controller.b().whileTrue(DownTurret);
 
-    controller.leftBumper().whileTrue(ReverseIntakeRoller);
-    controller.rightBumper().whileTrue(ActiveIntakeRoller);
+    // controller.leftBumper().whileTrue(ReverseIntakeRoller);
+    // controller.rightBumper().whileTrue(ActiveIntakeRoller);
 
     controller.leftTrigger().whileTrue(ActiveIndexer);
-    controller.rightTrigger().whileTrue(ShootTurret);
+    // controller.rightTrigger().whileTrue(ShootTurret);
+    controller.rightTrigger(0.1).whileTrue(TurretCommands.shootTurret(turret, 0.5));
+    controller.rightTrigger(0.2).whileTrue(TurretCommands.shootTurret(turret, 0.5));
+    controller.rightTrigger(0.3).whileTrue(TurretCommands.shootTurret(turret, 0.10));
+    controller.rightTrigger(0.4).whileTrue(TurretCommands.shootTurret(turret, 0.15));
+    controller.rightTrigger(0.5).whileTrue(TurretCommands.shootTurret(turret, 0.20));
+    controller.rightTrigger(0.6).whileTrue(TurretCommands.shootTurret(turret, 0.25));
+    controller.rightTrigger(0.7).whileTrue(TurretCommands.shootTurret(turret, 0.30));
+    controller.rightTrigger(0.8).whileTrue(TurretCommands.shootTurret(turret, 0.35));
+    controller.rightTrigger(0.9).whileTrue(TurretCommands.shootTurret(turret, 0.4));
+    controller.rightTrigger(1).whileTrue(TurretCommands.shootTurret(turret, 45));
+
+    // buttonbox
+    //     .button(Constants.INTAKE_STOW)
+    //     .whileTrue(
+    //         Commands.run(
+    //             () -> {
+    //               intakeArm.run(-0.5);
+    //             },
+    //             intakeArm));
+    // buttonbox
+    //     .button(Constants.INTAKE_DEPLOY)
+    //     .whileTrue(
+    //         Commands.run(
+    //             () -> {
+    //               intakeArm.run(0.3);
+    //             },
+    //             intakeArm));
+
+    buttonbox.button(Constants.INTAKE_STOW).whileTrue(IntakeStowed);
+    buttonbox.button(Constants.INTAKE_DEPLOY).whileTrue(IntakeActive);
+
+    buttonbox.button(Constants.SHOOTER_FERR).whileTrue(FurryTurretUwUOwO);
+
+    buttonbox
+        .button(Constants.INTAKE_IN)
+        .whileTrue(
+            Commands.run(
+                () -> {
+                  intakeRoller.run(-0.8);
+                },
+                intakeRoller));
+
+    buttonbox
+        .button(Constants.INTAKE_OUT)
+        .whileTrue(
+            Commands.run(
+                () -> {
+                  intakeRoller.run(0.8);
+                },
+                intakeRoller));
+
+    buttonbox.button(Constants.CLIMB_ACTIVATE).whileTrue(UpClimb);
+    buttonbox.button(Constants.CLIMB_READY).whileTrue(DownClimb);
+
+    buttonbox
+        .button(Constants.TRANS_FEED)
+        .whileTrue(
+            Commands.run(
+                () -> {
+                  if (idiotProofShoot) {
+                    indexing.run(IndexingConstants.INDEXING_RUN_VALUE);
+                    System.out.println("Rahh");
+                  } else {
+                    indexing.run(0);
+                  }
+                },
+                indexing));
+
+    buttonbox
+        .button(Constants.TRANS_REV)
+        .whileTrue(
+            Commands.run(
+                () -> {
+                  indexing.run(-IndexingConstants.INDEXING_RUN_VALUE);
+                },
+                indexing));
+
+    buttonbox
+        .button(Constants.SHOOTER_SHOOT)
+        .whileTrue(
+            Commands.run(
+                () -> {
+                  idiotProofShoot = true;
+                  turret.shoot(1);
+                },
+                turret));
+
+    buttonbox
+        .button(Constants.SHOOTER_SHOOT)
+        .whileFalse(
+            Commands.run(
+                () -> {
+                  idiotProofShoot = false;
+                  turret.shoot(0);
+                },
+                turret));
   }
 
   /**

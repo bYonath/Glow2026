@@ -5,6 +5,7 @@
 package frc.robot.subsystems.turret;
 
 import edu.wpi.first.math.controller.PIDController;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
 import frc.robot.util.LoggedTunableNumber;
@@ -41,6 +42,19 @@ public class Turret extends SubsystemBase {
     turret.shoot(value);
   }
 
+  public void angle(double value) {
+    turret.angle(value);
+  }
+
+  // public void run(double rotateValue, double shootValue) {
+  //   turret.rotate(rotateValue);
+  //   turret.shoot(shootValue);
+  // }
+
+  public void idleTurret() {
+    turret.idle();
+  }
+
   // Compute stuff (found this off youtube)
   // remind me to actually get the stuff lmao
   // Study Trig functions and calculations this week
@@ -65,18 +79,32 @@ public class Turret extends SubsystemBase {
 
   // Rotate turret to target
   public void rotateToTarget() {
-    double currentAngle = turret.getAngle();
+    double currentAngle = turret.getTurretAngle();
     double targetAngle = getTargetAngle();
 
     double output = turretPID.calculate(currentAngle, targetAngle);
 
     // Please add a thing here that specifies a limit to the
     // turret if it goes past the thing
-    if (currentAngle < targetAngle) {
-      rotate(output);
-    } else {
-      rotate(-output);
-    }
+    // if (currentAngle < targetAngle) {
+    //   rotate(output);
+    // } else {
+    //   rotate(output);
+    // }
+    rotate(output * 0.1);
+  }
+
+  public void rotateToSetpoint(double targetAngle) {
+    double currentAngle = turret.getTurretAngle();
+
+    double output = turretPID.calculate(currentAngle, targetAngle);
+
+    // if (currentAngle < targetAngle) {
+    //   rotate(output * 0.1);
+    // } else {
+    //   rotate(output * 0.1);
+    // }
+    rotate(output * 0.1);
   }
 
   // Shooter angle stuff will go here as well
@@ -92,6 +120,7 @@ public class Turret extends SubsystemBase {
   public void periodic() {
     // This method will be called once per scheduler run
     turret.log();
+    turret.updateValues();
 
     // Change PID values in case the dashboard number changes
     LoggedTunableNumber.ifChanged(
@@ -100,5 +129,12 @@ public class Turret extends SubsystemBase {
         turretP,
         turretI,
         turretD);
+
+    // Publish stuff to the smartdashboard
+    SmartDashboard.putNumber("Turret Angle", turret.getTurretAngle());
+    SmartDashboard.putNumber("Angler Angle", turret.getAnglerAngle());
+    SmartDashboard.putNumber("Distance", getDistance());
+    SmartDashboard.putNumber("TX", getTx());
+    SmartDashboard.putNumber("TY", getTy());
   }
 }

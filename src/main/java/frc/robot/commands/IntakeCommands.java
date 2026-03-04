@@ -30,4 +30,13 @@ public class IntakeCommands {
         },
         intakeRoller);
   }
+
+  // I dont even need this lmao
+  // public static Command intakeToggle(IntakeArm intakeArm, boolean isActive) {
+  //   if (isActive) {
+  //     return rotateIntake(intakeArm, 0);
+  //   } else {
+  //     return rotateIntake(intakeArm, 0);
+  //   }
+  // }
 }

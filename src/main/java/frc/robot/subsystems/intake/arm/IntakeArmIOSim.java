@@ -1,7 +1,15 @@
 package frc.robot.subsystems.intake.arm;
 
+import com.ctre.phoenix6.sim.TalonFXSimState;
 import com.revrobotics.sim.SparkMaxSim;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
+
+import edu.wpi.first.math.system.plant.DCMotor;
+import edu.wpi.first.math.system.plant.LinearSystemId;
+import edu.wpi.first.units.Measure;
+import edu.wpi.first.wpilibj.simulation.DCMotorSim;
+import edu.wpi.first.wpilibj.simulation.DifferentialDrivetrainSim.KitbotGearing;
+
 import com.revrobotics.spark.SparkMax;
 import frc.robot.util.LoggedTunableNumber;
 import org.littletonrobotics.junction.Logger;
@@ -25,24 +33,29 @@ public class IntakeArmIOSim implements IntakeArmIO {
   private LoggedTunableNumber SimIntakePosX = new LoggedTunableNumber("Intake/SimPosX", 1.2);
   private LoggedTunableNumber SimIntakePosY = new LoggedTunableNumber("Intake/SimPosY", 0.2);
 
-  private SparkMax intakeMotor;
-  private SparkMaxSim intakeMotorSim;
+  private DCMotorSim intakeMotor;
 
   public IntakeArmIOSim() {
+
+    // intakeMotor = new DCMotorSim(LinearSystemId
+    //   .createDCMotorSystem(DCMotor.getKrakenX60(1), 10.71));
+
     intakeMech = new LoggedMechanism2d(3, 3);
     intakeRoot =
         intakeMech.getRoot("intake_root", SimIntakePosX.getAsDouble(), SimIntakePosY.getAsDouble());
 
     intakeArmThing = intakeRoot.append(new LoggedMechanismLigament2d("Intake Arm", 0.35, 90));
 
-    intakeMotor = new SparkMax(0, MotorType.kBrushless);
-    // intakeMotorSim = new SparkMaxSim(intakeMotor, new DCMotorSim(Plant, null, null));
-
     Logger.recordOutput("intake mechanism", intakeMech);
   }
 
   public void run() {
     intakeArmThing.setAngle(10);
+  }
+
+  public double getAngle()
+  {
+    return intakeMotor.getAngularPositionRad();
   }
 
   public void log() {

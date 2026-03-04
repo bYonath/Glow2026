@@ -26,7 +26,7 @@ public class IntakeArm extends SubsystemBase {
   /** Creates a new Intake. */
   public IntakeArm(IntakeArmIO intake) {
     this.intake = intake;
-    IntakePID = new PIDController(0, 0, 0);
+    IntakePID = new PIDController(0.1, 0, 0);
     // give this a tolerance of 3 degrees
     IntakePID.setTolerance(3);
   }
@@ -36,7 +36,15 @@ public class IntakeArm extends SubsystemBase {
   }
 
   public void runSetpoint(double target) {
-    intake.runSetpoint(target, IntakePID);
+
+    // double speedMult;
+    double currentPos = intake.getAngle();
+
+    double output = IntakePID.calculate(currentPos, target);
+
+    intake.run(output * Constants.INTAKE_RUN_VALUE);
+
+    //System.out.println("running");
   }
 
   @Override

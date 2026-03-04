@@ -19,11 +19,6 @@ public class Indexing extends SubsystemBase {
     indexing.run(value);
   }
 
-  public void runAgi() {
-    indexing.runThatThingForever(
-        IndexingConstants.INDEXER_MOTOR_IDK_WHAT_IT_IS_VALUE_FOR_RUNNING_IDC);
-  }
-
   @Override
   public void periodic() {
     // This method will be called once per scheduler run
