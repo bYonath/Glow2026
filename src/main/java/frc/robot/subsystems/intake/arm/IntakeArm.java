@@ -36,15 +36,13 @@ public class IntakeArm extends SubsystemBase {
   }
 
   public void runSetpoint(double target) {
-
-    // double speedMult;
     double currentPos = intake.getAngle();
 
     double output = IntakePID.calculate(currentPos, target);
 
     intake.run(output * Constants.INTAKE_RUN_VALUE);
 
-    //System.out.println("running");
+    // System.out.println("running");
   }
 
   @Override

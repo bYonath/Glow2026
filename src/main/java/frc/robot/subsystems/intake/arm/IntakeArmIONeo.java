@@ -5,6 +5,7 @@ import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import edu.wpi.first.units.measure.Angle;
+import frc.robot.Constants;
 import org.littletonrobotics.junction.Logger;
 
 public class IntakeArmIONeo implements IntakeArmIO {
@@ -17,13 +18,11 @@ public class IntakeArmIONeo implements IntakeArmIO {
 
   public IntakeArmIONeo() {
     // IntakeEncoder = new DutyCycleEncoder(1);
-    IntakeMotor = new TalonFX(29);
+    IntakeMotor = new TalonFX(Constants.INTAKE_ARM_MOTOR_ID);
     IntakeEncoder = IntakeMotor.getPosition();
 
     IntakeMotorConfig = new TalonFXConfiguration();
     IntakeMotorConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
-    // IntakeMotorConfig.TorqueCurrent.PeakForwardTorqueCurrent = 10;
-    // IntakeMotorConfig.TorqueCurrent.PeakReverseTorqueCurrent = 10;
 
     IntakeMotor.getConfigurator().apply(IntakeMotorConfig);
   }

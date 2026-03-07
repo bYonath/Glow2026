@@ -7,6 +7,7 @@
 
 package frc.robot;
 
+import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.RobotBase;
 
 /**
@@ -45,7 +46,7 @@ public final class Constants {
   public static final int SHOOTER_FERR = 2;
   public static final int SHOOTER_SHOOT = 10;
 
-  public static final double GOAL_HEIGHT = 0;
+  public static final double GOAL_HEIGHT = Units.inchesToMeters(44.25);
 
   // Tuning stuffs
   public static final boolean tuningMode = true;
@@ -64,13 +65,17 @@ public final class Constants {
   // Turret Constants
   public static final int TURRET_MOTOR_ID = 23;
   public static final int TURRET_SHOOT_MOTOR_ID = 20;
+  public static final int TURRET_SHOOT_FOLLOWER_ID = 18;
   // Gear Stuffs
   public static final int TURRET_MAIN_GEAR = 240;
   public static final int TURRET_ENCODER_GEAR = 20;
   // Offset
-  public static final double TURRET_OFFSET = 189.2578125;
+  public static final double TURRET_OFFSET = 216.767578125;
+  // Max Turret Rotation
+  public static final double TURRET_LEFT_MAX = 200;
+  public static final double TURRET_RIGHT_MAX = -200;
   // Limelight Turret Height
-  public static final double LIMELIGHT_TURRET_HEIGHT = 38.1;
+  public static final double LIMELIGHT_TURRET_HEIGHT = Units.inchesToMeters(38.1);
   public static final double LIMELIGHT_ANGLE = 5;
 
   // Turret PID?
@@ -80,7 +85,10 @@ public final class Constants {
   public static final int SHOOTER_ENCODER_PORT = 2;
 
   // Intake Constants
-  public static final Gains INTAKE_PID = new Gains(0.0, 0.0, 0.0);
+  public static final Gains INTAKE_PID = new Gains(0.1, 0.0, 0.0);
+
+  public static final int INTAKE_ARM_MOTOR_ID = 29;
+  public static final int INTAKE_ROLLER_MOTOR_ID = 19;
 
   public static final int INTAKE_ENCODER_PORT = 0;
 

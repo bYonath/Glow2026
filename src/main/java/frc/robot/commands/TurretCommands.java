@@ -46,15 +46,16 @@ public class TurretCommands {
   public static Command manualTurret(Turret turret, double value) {
     return Commands.run(
         () -> {
-          turret.rotate(value);
-        },
-        turret);
-  }
-
-  public static Command angleTurret(Turret turret, double value) {
-    return Commands.run(
-        () -> {
-          turret.angle(value);
+          // System.out.println("Running");
+          if ((value > 0 && turret.getTurretAngle() > 50)
+              && !(value < 0 && turret.getTurretAngle() < -50)) {
+            turret.rotate(0);
+          } else if ((value < 0 && turret.getTurretAngle() < -50)
+              && !(value > 0 && turret.getTurretAngle() > 50)) {
+            turret.rotate(0);
+          } else {
+            turret.rotate(value);
+          }
         },
         turret);
   }

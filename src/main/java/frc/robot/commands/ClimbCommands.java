@@ -9,7 +9,7 @@ public class ClimbCommands {
   public static Command runClimb(Climb climb, double value) {
     return Commands.run(
         () -> {
-          // System.out.println("Running");
+          System.out.println("Running");
           climb.run(value);
         },
         climb);

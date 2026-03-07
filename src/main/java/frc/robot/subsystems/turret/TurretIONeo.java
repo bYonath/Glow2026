@@ -23,45 +23,53 @@ public class TurretIONeo implements TurretIO {
   private StatusSignal<Angle> turretEncoder;
   // Prolly will put the aim and shoot motor code here too!
   private SparkFlex shootMotor;
-  private TalonFX anglerMotor;
-  private StatusSignal<Angle> anglerEncoder;
+  private SparkFlex shootMotorFollower;
   // Add some stuff with the vision targeting here
 
   // Motor Configuration stuffs
   private TalonFXConfiguration turretMotorConfig;
   private SparkFlexConfig shootMotorConfig;
-
-  private TalonFXConfiguration anglerMotorConfig;
+  private SparkFlexConfig shootFollowerConfig;
 
   public TurretIONeo() {
     // Turret Rotation Mechanism
     turretMotor = new TalonFX(Constants.TURRET_MOTOR_ID);
     turretEncoder = turretMotor.getPosition();
 
-    // Shooter Configuration
+    // Turret configuration
     turretMotorConfig = new TalonFXConfiguration();
     turretMotorConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
+    // turretMotorConfig.HardwareLimitSwitch.
 
     // Shooting Mechanism
     shootMotor = new SparkFlex(Constants.TURRET_SHOOT_MOTOR_ID, MotorType.kBrushless);
-
-    anglerMotor = new TalonFX(18);
-    anglerEncoder = anglerMotor.getPosition();
-
-    anglerMotorConfig = new TalonFXConfiguration();
-    anglerMotorConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
-
-    anglerMotor.getConfigurator().apply(anglerMotorConfig);
+    shootMotorFollower = new SparkFlex(Constants.TURRET_SHOOT_FOLLOWER_ID, MotorType.kBrushless);
 
     // Shooter Configuration
     shootMotorConfig = new SparkFlexConfig();
     shootMotorConfig.idleMode(IdleMode.kBrake);
+    // shootMotorConfig.closedLoop
+    //   .p(0)
+    //   .i(0)
+    //   .d(0)
+    //   .feedForward
+    //   .kA(0, ClosedLoopSlot.kSlot1)
+    //   .kS(0, ClosedLoopSlot.kSlot1)
+    //   .kV(0, ClosedLoopSlot.kSlot1);
+
+    shootFollowerConfig = new SparkFlexConfig();
+    shootFollowerConfig.follow(shootMotor.getDeviceId(), true);
 
     shootMotor.configure(
         shootMotorConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+
+    shootMotorFollower.configure(
+        shootFollowerConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
   }
 
   public void rotate(double value) {
+    // turretMotor.getVelocity().getValueAsDouble();
+
     turretMotor.set(value);
   }
 
@@ -69,27 +77,22 @@ public class TurretIONeo implements TurretIO {
     shootMotor.set(value);
   }
 
-  public void angle(double value) {
-    anglerMotor.set(value);
-  }
-
   public void idle() {
     shootMotor.set(0);
     turretMotor.set(0);
-    anglerMotor.set(0);
   }
 
   public double getTurretAngle() {
-    return ((turretEncoder.getValueAsDouble() * 360)
-        * ((double) Constants.TURRET_ENCODER_GEAR / Constants.TURRET_MAIN_GEAR));
+
+    double idkWhatToCallDis =
+        ((turretEncoder.getValueAsDouble() * 360)
+            * ((double) Constants.TURRET_ENCODER_GEAR / Constants.TURRET_MAIN_GEAR));
+
+    return idkWhatToCallDis / 3;
     // - Constants.TURRET_OFFSET;
     // return Math.toRadians(turretEncoder.getValueAsDouble() * 360 - Constants.TURRET_OFFSET);
     // return turretEncoder.get();
     // return turretEncoder.getValueAsDouble();
-  }
-
-  public double getAnglerAngle() {
-    return (anglerEncoder.getValueAsDouble());
   }
 
   public double getTx() {
@@ -102,7 +105,6 @@ public class TurretIONeo implements TurretIO {
 
   public void updateValues() {
     turretEncoder = turretMotor.getPosition();
-    anglerEncoder = anglerMotor.getPosition();
   }
 
   public void log() {

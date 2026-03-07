@@ -12,7 +12,9 @@ public interface TurretIO {
     // System.out.println("Shooting Turret");
   }
 
-  public default void angle(double value) {}
+  public default double getVelocity() {
+    return 0.0;
+  }
 
   public default void idle() {}
 

@@ -5,9 +5,13 @@
 package frc.robot.subsystems.turret;
 
 import edu.wpi.first.math.controller.PIDController;
+import edu.wpi.first.math.controller.SimpleMotorFeedforward;
+import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
+import frc.robot.util.LimelightHelpers;
 import frc.robot.util.LoggedTunableNumber;
 
 public class Turret extends SubsystemBase {
@@ -18,32 +22,64 @@ public class Turret extends SubsystemBase {
 
   private PIDController turretPID;
 
+  private SimpleMotorFeedforward shooterFeedForward;
+  private PIDController shooterPID;
+
   private LoggedTunableNumber turretP;
   private LoggedTunableNumber turretI;
   private LoggedTunableNumber turretD;
+
+  private LoggedTunableNumber shooterP;
+  private LoggedTunableNumber shooterI;
+  private LoggedTunableNumber shooterD;
+
+  private LoggedTunableNumber shooterS;
+  private LoggedTunableNumber shooterV;
+  private LoggedTunableNumber shooterA;
 
   /** Creates a new Turret. */
   public Turret(TurretIO turret) {
     this.turret = turret;
 
-    turretP = new LoggedTunableNumber("Turret/kP", 0.01);
+    turretP = new LoggedTunableNumber("Turret/kP", 0.02);
     turretI = new LoggedTunableNumber("Turret/kI", 0.0);
     turretD = new LoggedTunableNumber("Turret/kD", 0.0);
 
+    shooterP = new LoggedTunableNumber("Shooter/kP", 0.01);
+    shooterI = new LoggedTunableNumber("Shooter/kI", 0.0);
+    shooterD = new LoggedTunableNumber("Shooter/kD", 0.0);
+
+    shooterS = new LoggedTunableNumber("Shooter/kS", 0.0);
+    shooterV = new LoggedTunableNumber("Shooter/kV", 0.01);
+    shooterA = new LoggedTunableNumber("Shooter/kA", 0.0);
+
     turretPID =
         new PIDController(turretP.getAsDouble(), turretI.getAsDouble(), turretD.getAsDouble());
+
+    shooterPID =
+        new PIDController(shooterP.getAsDouble(), shooterI.getAsDouble(), shooterD.getAsDouble());
+
+    shooterFeedForward =
+        new SimpleMotorFeedforward(
+            shooterS.getAsDouble(), shooterV.getAsDouble(), shooterA.getAsDouble());
   }
 
   public void rotate(double value) {
+    // Should work with the limits and stuff
+    // if ((value > 0 && turret.getTurretAngle() > 150)
+    //     && !(value < 0 && turret.getTurretAngle() < -120)) {
+    //   turret.rotate(0);
+    // } else if ((value < 0 && turret.getTurretAngle() < -120)
+    //     && !(value > 0 && turret.getTurretAngle() > 150)) {
+    //   turret.rotate(0);
+    // } else {
+    //   turret.rotate(value);
+    // }
     turret.rotate(value);
   }
 
   public void shoot(double value) {
     turret.shoot(value);
-  }
-
-  public void angle(double value) {
-    turret.angle(value);
   }
 
   // public void run(double rotateValue, double shootValue) {
@@ -60,11 +96,20 @@ public class Turret extends SubsystemBase {
   // Study Trig functions and calculations this week
   // I need them for physics even lmao
   public double getDistance() {
-    double angleToGoalDegrees = Constants.LIMELIGHT_ANGLE + getTy();
-    double angleToGoalRadians = Math.toRadians(angleToGoalDegrees);
+    // double angleToGoalDegrees = Constants.LIMELIGHT_ANGLE + getTy();
+    // double angleToGoalRadians = Math.toRadians(angleToGoalDegrees);
 
-    return (Constants.GOAL_HEIGHT - Constants.LIMELIGHT_TURRET_HEIGHT)
-        / Math.tan(angleToGoalRadians);
+    // return (20 - Constants.LIMELIGHT_TURRET_HEIGHT) / Math.tan(angleToGoalRadians);
+    Rotation2d angleToGoal =
+        Rotation2d.fromDegrees(Constants.LIMELIGHT_ANGLE)
+            .plus(Rotation2d.fromDegrees(LimelightHelpers.getTX(Constants.TurretLimelight)));
+
+    double distance =
+        (Constants.GOAL_HEIGHT - Constants.LIMELIGHT_TURRET_HEIGHT / angleToGoal.getTan());
+
+    return distance;
+    // Gon put the new code here to test stuffs lol
+
   }
   // Hopefully calculates the target angle
   public double getTargetAngle() {
@@ -79,19 +124,22 @@ public class Turret extends SubsystemBase {
 
   // Rotate turret to target
   public void rotateToTarget() {
-    double currentAngle = turret.getTurretAngle();
+    double currentAngle = Units.degreesToRadians(turret.getTurretAngle());
     double targetAngle = getTargetAngle();
 
     double output = turretPID.calculate(currentAngle, targetAngle);
 
-    // Please add a thing here that specifies a limit to the
-    // turret if it goes past the thing
-    // if (currentAngle < targetAngle) {
-    //   rotate(output);
+    rotate(output);
+
+    // if ((output > 0 && turret.getTurretAngle() > 50)
+    //     && !(output < 0 && turret.getTurretAngle() < -50)) {
+    //   turret.rotate(0);
+    // } else if ((output < 0 && turret.getTurretAngle() < -50)
+    //     && !(output > 0 && turret.getTurretAngle() > 50)) {
+    //   turret.rotate(0);
     // } else {
-    //   rotate(output);
+    //   turret.rotate(output * 0.1);
     // }
-    rotate(output * 0.1);
   }
 
   public void rotateToSetpoint(double targetAngle) {
@@ -99,12 +147,19 @@ public class Turret extends SubsystemBase {
 
     double output = turretPID.calculate(currentAngle, targetAngle);
 
-    // if (currentAngle < targetAngle) {
-    //   rotate(output * 0.1);
-    // } else {
-    //   rotate(output * 0.1);
-    // }
     rotate(output * 0.1);
+  }
+
+  public double calculateShooterSpeed() {
+    double distance = getDistance();
+
+    double xVel = (-(distance) / (Math.cos(30)));
+
+    return 0.0;
+  }
+
+  public double getTurretAngle() {
+    return turret.getTurretAngle();
   }
 
   // Shooter angle stuff will go here as well
@@ -130,11 +185,33 @@ public class Turret extends SubsystemBase {
         turretI,
         turretD);
 
+    LoggedTunableNumber.ifChanged(
+        hashCode(),
+        (values) -> shooterPID.setPID(values[0], values[1], values[2]),
+        shooterP,
+        shooterI,
+        shooterD);
+
+    LoggedTunableNumber.ifChanged(
+        hashCode(),
+        (values) -> {
+          shooterFeedForward.setKa(values[0]);
+          shooterFeedForward.setKa(values[1]);
+          shooterFeedForward.setKa(values[2]);
+        },
+        shooterA,
+        shooterV,
+        shooterS);
+
     // Publish stuff to the smartdashboard
-    SmartDashboard.putNumber("Turret Angle", turret.getTurretAngle());
-    SmartDashboard.putNumber("Angler Angle", turret.getAnglerAngle());
+    SmartDashboard.putNumber("Turret Current Angle", turret.getTurretAngle());
+    SmartDashboard.putNumber(
+        "Turret Current Angle (Rad)", Units.degreesToRadians(turret.getTurretAngle()));
+    SmartDashboard.putNumber("Turret Target Angle", getTargetAngle());
     SmartDashboard.putNumber("Distance", getDistance());
     SmartDashboard.putNumber("TX", getTx());
     SmartDashboard.putNumber("TY", getTy());
+
+    // SmartDashboard.putBoolean("Stuff Seen By The Camera", LimelightHelpers.)
   }
 }
